@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PakPunjab Livestock Registration</title>
+<style>
+body{font-family:Arial;background:#f2f5e9;margin:0;padding:25px}
+.box{max-width:400px;margin:30px auto;background:white;padding:25px;border-radius:12px}
+h2{text-align:center;color:#245b36}
+input,select,button{width:100%;padding:12px;margin:9px 0;box-sizing:border-box}
+button{background:#245b36;color:white;border:0;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🐄 PakPunjab Livestock</h2>
+<h3>Create Account</h3>
+<form id="registerForm">
+<input id="name" placeholder="Full Name" required>
+<input id="phone" placeholder="Mobile Number" required>
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="Password" required>
+<select id="role" required>
+<option value="">Select Account Type</option>
+<option value="owner">Animal Owner</option>
+<option value="renter">Animal Renter</option>
+</select>
+<button type="submit">Register</button>
+</form>
+<p id="message"></p>
+</div>
+<script type="module">
+import { register } from './auth.js';
+
+document.getElementById('registerForm').addEventListener('submit',async(e)=>{
+e.preventDefault();
+const msg=document.getElementById('message');
+msg.textContent='Please wait...';
+try{
+await register(
+document.getElementById('name').value,
+document.getElementById('phone').value,
+document.getElementById('email').value,
+document.getElementById('password').value,
+document.getElementById('role').value
+);
+msg.textContent='Registration successful! Check your email.';
+}catch(error){
+msg.textContent=error.message;
+}
+});
+</script>
+</body>
+</html>
