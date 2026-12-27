@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Book Animal - PakPunjab Livestock</title>
+<style>
+body{font-family:Arial;background:#f2f5e9;padding:20px}
+.box{max-width:450px;margin:auto;background:white;padding:25px;border-radius:12px}
+h2{color:#245b36;text-align:center}
+input,select,button{width:100%;padding:12px;margin:10px 0;box-sizing:border-box}
+button{background:#245b36;color:white;border:0;border-radius:6px}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🐄 Book an Animal</h2>
+<form id="bookingForm">
+<input id="animal" type="number" placeholder="Animal ID" required>
+<label>Start Date</label>
+<input id="start" type="date" required>
+<label>End Date</label>
+<input id="end" type="date" required>
+<button type="submit">Send Booking Request</button>
+</form>
+<p id="message"></p>
+</div>
+<script type="module">
+import {supabase} from './supabase.js';
+
+document.getElementById('bookingForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const msg=document.getElementById('message');
+msg.textContent='Please wait...';
+try{
+const {data:{user},error:authError}=await supabase.auth.getUser();
+if(authError) throw authError;
+if(!user) throw new Error('Please login first');
+
+const start=document.getElementById('start').value;
+const end=document.getElementById('end').value;
+if(end<=start) throw new Error('End date must be after start date');
+
+const {error}=await supabase.from('bookings').insert({
+animal_id:Number(document.getElementById('animal').value),
+renter_id:user.id,
+start_date:start,
+end_date:end
+});
+if(error) throw error;
+msg.textContent='Booking request sent successfully!';
+e.target.reset();
+}catch(error){msg.textContent=error.message}
+});
+</script>
+</body>
+</html>
