@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Available Animals - PakPunjab Livestock</title>
+<style>
+body{font-family:Arial;background:#f2f5e9;margin:0}
+header{background:#245b36;color:white;padding:20px;text-align:center}
+.container{padding:20px;max-width:1000px;margin:auto}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:20px}
+.card{background:white;padding:15px;border-radius:12px}
+.card img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+button{background:#245b36;color:white;padding:10px;border:0;border-radius:5px}
+</style>
+</head>
+<body>
+<header><h1>🐄 PakPunjab Livestock</h1>
+<p>Available Animals for Rent</p></header>
+<div class="container">
+<h2>Find Your Animal</h2>
+<div class="grid" id="animals">Loading animals...</div>
+</div>
+<script type="module">
+import { supabase } from './supabase.js';
+
+const container=document.getElementById('animals');
+
+async function loadAnimals(){
+const {data,error}=await supabase
+.from('animals')
+.select('*')
+.eq('available',true)
+.order('created_at',{ascending:false});
+
+if(error){
+container.textContent=error.message;
+return;
+}
+container.innerHTML='';
+if(!data.length){
+container.textContent='No animals available yet.';
+return;
+}
+data.forEach(animal=>{
+const card=document.createElement('div');
+card.className='card';
+const img=document.createElement('img');
+img.src=animal.image_url || 'https://placehold.co/400x250?text=Animal';
+img.alt=animal.animal_type;
+const name=document.createElement('h3');
+name.textContent=animal.animal_type;
+const city=document.createElement('p');
+city.textContent=animal.city;
+const price=document.createElement('p');
+price.textContent='Rent: PKR '+animal.rent_price;
+card.append(img,name,city,price);
+container.appendChild(card);
+});
+}
+loadAnimals();
+</script>
+</body>
+</html>
