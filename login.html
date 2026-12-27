@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PakPunjab Livestock Login</title>
+<style>
+body{font-family:Arial;background:#f2f5e9;padding:25px}
+.box{max-width:400px;margin:40px auto;background:white;padding:25px;border-radius:12px}
+h2{text-align:center;color:#245b36}
+input,button{width:100%;padding:13px;margin:10px 0;box-sizing:border-box}
+button{background:#245b36;color:white;border:0;border-radius:6px;cursor:pointer}
+</style>
+</head>
+<body>
+<div class="box">
+<h2>🐄 PakPunjab Livestock</h2>
+<h3>Login</h3>
+<form id="loginForm">
+<input id="email" type="email" placeholder="Email" required>
+<input id="password" type="password" placeholder="Password" required>
+<button type="submit">Login</button>
+</form>
+<p id="message"></p>
+<a href="register.html">Create an account</a>
+</div>
+<script type="module">
+import { login } from './auth.js';
+document.getElementById('loginForm').addEventListener('submit',async e=>{
+e.preventDefault();
+const msg=document.getElementById('message');
+msg.textContent='Please wait...';
+try{
+const {error}=await login(
+document.getElementById('email').value,
+document.getElementById('password').value
+);
+if(error) throw error;
+msg.textContent='Login successful!';
+}catch(error){
+msg.textContent=error.message;
+}
+});
+</script>
+</body>
+</html>
