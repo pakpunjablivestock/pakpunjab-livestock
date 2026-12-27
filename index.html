@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PakPunjab Livestock</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial;background:#f7f4e9;color:#263b28}
+header{background:#245b36;color:white;padding:20px;text-align:center}
+header h1{margin:0}
+nav{background:#d9e8d4;padding:14px;text-align:center}
+nav a{margin:10px;color:#245b36;text-decoration:none;font-weight:bold}
+.hero{text-align:center;padding:65px 20px;background:#e8efdc}
+.hero h2{font-size:32px}
+.btn{background:#245b36;color:white;padding:12px 22px;border:0;border-radius:6px;cursor:pointer}
+.container{padding:25px;max-width:1000px;margin:auto}
+.animals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
+.card{background:white;padding:18px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ccc}
+.card img{width:100%;height:145px;object-fit:cover;border-radius:8px}
+footer{background:#245b36;color:white;text-align:center;padding:20px}
+</style>
+</head>
+<body>
+<header>
+<h1>🐄 PakPunjab Livestock</h1>
+<p>Punjab's Livestock Rental Marketplace</p>
+</header>
+<nav>
+<a href="#">Home</a>
+<a href="#animals">Animals</a>
+<a href="#about">About</a>
+</nav>
+<section class="hero">
+<h2>Rent Animals Easily!</h2>
+<p>Connect with livestock owners across Punjab, Pakistan.</p>
+<button class="btn" onclick="document.getElementById('animals').scrollIntoView()">Explore Animals</button>
+</section>
+<section class="container" id="animals">
+<h2>Available Animals</h2>
+<div class="animals">
+<div class="card">
+<img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=500" alt="Cow">
+<h3>Cow</h3><p>Available for rent</p>
+<button class="btn" onclick="alert('Contact owner to rent a cow')">Rent Now</button>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500" alt="Buffalo">
+<h3>Buffalo</h3><p>Available for rent</p>
+<button class="btn" onclick="alert('Contact owner to rent a buffalo')">Rent Now</button>
+</div>
+<div class="card">
+<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500" alt="Goat">
+<h3>Goat</h3><p>Available for rent</p>
+<button class="btn" onclick="alert('Contact owner to rent a goat')">Rent Now</button>
+</div>
+</div>
+</section>
+<section class="container" id="about">
+<h2>About Us</h2>
+<p>PakPunjab Livestock connects animal owners and renters in Punjab. Our goal is to make livestock renting easier and more accessible.</p>
+</section>
+<footer>
+<p>© 2026 PakPunjab Livestock</p>
+<p>Made for Punjab ❤️</p>
+</footer>
+</body>
+</html>
