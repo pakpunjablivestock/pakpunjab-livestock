@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner Dashboard - PakPunjab Livestock</title>
+<style>
+body{font-family:Arial;background:#f2f5e9;margin:0;padding:20px}
+header{background:#245b36;color:white;padding:20px;text-align:center}
+.box{max-width:900px;margin:20px auto}
+.card{background:white;padding:18px;margin:15px 0;border-radius:10px}
+button{padding:10px 16px;border:0;border-radius:5px;color:white;cursor:pointer;margin:5px}
+.accept{background:green}
+.reject{background:#b52b2b}
+</style>
+</head>
+<body>
+
+<header>
+<h1>🐄 Owner Dashboard</h1>
+<p>PakPunjab Livestock</p>
+</header>
+
+<div class="box">
+<h2>My Booking Requests</h2>
+<div id="message">Loading...</div>
+<div id="bookings"></div>
+</div>
+
+<script type="module">
+import { supabase } from './supabase.js';
+
+const message = document.getElementById('message');
+const container = document.getElementById('bookings');
+
+async function loadBookings() {
+  const { data: { user }, error: authError } =
+    await supabase.auth.getUser();
+
+  if (authError) {
+    message.textContent = authError.message;
+    return;
+  }
+
+  if (!user) {
+    message.textContent = 'Please login first.';
+    return;
+  }
+
+  const { data: profile, error: profileError } =
+    await supabase.from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .single();
+
+  if (profileError) {
+    message.textContent = profileError.message;
+    return;
+  }
+
+  if (profile.role !== 'owner') {
+    message.textContent = 'Only animal owners can access this page.';
+    return;
+  }
+
+  const { data, error } = await supabase
+    .from('bookings')
+    .select('id, animal_id, start_date, end_date, status, animals(animal_type, city, rent_price)')
+    .order('created_at', { ascending: false });
+
+  if (error) {
+    message.textContent = error.message;
+    return;
+  }
+
+  message.textContent = '';
+
+  if (!data || data.length === 0) {
+    message.textContent = 'No booking requests yet.';
+    return;
+  }
+
+  container.innerHTML = '';
+
+  data.forEach(booking => {
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    const title = document.createElement('h3');
+    title.textContent = booking.animals?.animal_type || 'Animal';
+
+    const details = document.createElement('p');
+    details.textContent =
+      'Animal ID: ' + booking.animal_id +
+      ' | City: ' + (booking.animals?.city || 'Not available');
+
+    const dates = document.createElement('p');
+    dates.textContent =
+      'From: ' + booking.start_date +
+      ' | To: ' + booking.end_date;
+
+    const status = document.createElement('p');
+    status.textContent = 'Status: ' + booking.status;
+
+    card.append(title, details, dates, status);
+
+    if (booking.status === 'pending') {
+      const accept = document.createElement('button');
+      accept.className = 'accept';
+      accept.textContent = 'Accept';
+
+      accept.onclick = () => updateBooking(booking.id, 'accepted');
+
+      const reject = document.createElement('button');
+      reject.className = 'reject';
+      reject.textContent = 'Reject';
+
+      reject.onclick = () => updateBooking(booking.id, 'rejected');
+
+      card.append(accept, reject);
+    }
+
+    container.appendChild(card);
+  });
+}
+
+async function updateBooking(id, status) {
+  const { error } = await supabase
+    .from('bookings')
+    .update({ status })
+    .eq('id', id);
+
+  if (error) {
+    alert(error.message);
+    return;
+  }
+
+  alert('Booking ' + status + ' successfully!');
+  loadBookings();
+}
+
+loadBookings();
+</script>
+
+</body>
+</html>
