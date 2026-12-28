@@ -5,81 +5,98 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>PakPunjab Livestock</title>
-
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f2f5e9;color:#263b28}
-header{background:#245b36;color:white;text-align:center;padding:22px}
-nav{background:#d9e8d4;padding:15px;text-align:center}
-nav a{margin:10px;color:#245b36;text-decoration:none;font-weight:bold}
-.hero{text-align:center;padding:45px 15px;background:#e8efdc}
-.container{max-width:1000px;margin:auto;padding:25px}
-.animals{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:20px}
-.card{background:white;padding:18px;border-radius:12px;box-shadow:0 2px 8px #ccc}
-.card img{width:100%;height:150px;object-fit:cover;border-radius:8px}
-.btn{background:#245b36;color:white;padding:12px 20px;border:0;border-radius:6px;cursor:pointer}
-footer{background:#245b36;color:white;text-align:center;padding:20px}
+header{background:#245b36;color:white;padding:18px;text-align:center}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px;background:#fff}
+button,a.btn{background:#245b36;color:white;padding:12px 18px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
+.container{max-width:950px;margin:20px auto;padding:15px}
+.box{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 8px #ddd}
+input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
+.animal{background:white;padding:15px;border-radius:12px}
+.animal img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+.hidden{display:none}
+#status{color:#b22}
+h2,h3{margin-top:5px}
 </style>
 </head>
-
 <body>
 
 <header>
 <h1>🐄 PakPunjab Livestock</h1>
-<p>Punjab's Livestock Rental Marketplace</p>
+<p>Livestock Rental Marketplace | Punjab Pakistan</p>
 </header>
 
 <nav>
-<a href="#">Home</a>
-<a href="#animals">Animals</a>
-<a href="owner-dashboard.html">Owner Dashboard</a>
-<a href="renter-dashboard.html">Renter Dashboard</a>
+<a class="btn" href="#home">Home</a>
+<a class="btn" href="#animals">Animals</a>
+<a class="btn" href="#account">Login / Signup</a>
+<a class="btn" href="chat.html">Live Chat</a>
 </nav>
 
-<section class="hero">
-<h2>Rent Animals Easily!</h2>
-<p>Connect with livestock owners across Punjab.</p>
-<button class="btn" onclick="document.getElementById('animals').scrollIntoView()">
-Explore Animals
-</button>
-</section>
-
-<section class="container" id="animals">
-<h2>Available Animals</h2>
-<div class="animals" id="animalsList">
-Loading animals...
+<div class="container" id="home">
+<div class="box">
+<h2>Find Animals. Make Offers. Book Easily.</h2>
+<p>Owner apne janwar rent par dein. Renter apni price offer kare. Dono mil kar deal confirm karein.</p>
+<a class="btn" href="#animals">Find Animals</a>
 </div>
-</section>
 
-<section class="container">
-<h2>About PakPunjab Livestock</h2>
-<p>Connect animal owners and renters across Punjab, Pakistan.</p>
-</section>
+<div class="box" id="account">
+<h2>Account</h2>
+<div id="authArea">
+<select id="role">
+<option value="renter">Renter</option>
+<option value="owner">Owner</option>
+</select>
 
-<footer>
-<p>© 2026 PakPunjab Livestock</p>
-<p>Made for Punjab ❤️</p>
-</footer>
+<input id="email" type="email" placeholder="Email address">
+<input id="password" type="password" placeholder="Password">
+
+<button id="signupBtn">Create Account</button>
+<button id="loginBtn">Login</button>
+<p id="status"></p>
+</div>
+
+<div id="userArea" class="hidden">
+<h3 id="welcome"></h3>
+<button id="dashboardBtn">Open Dashboard</button>
+<a class="btn" href="chat.html">Open Live Chat</a>
+<button id="logoutBtn">Logout</button>
+</div>
+</div>
+
+<div class="box" id="animals">
+<h2>Available Animals</h2>
+<div id="animalList" class="grid">Loading animals...</div>
+</div>
+</div>
 
 <script type="module">
-
 import { supabase } from './supabase.js';
 
-const list = document.getElementById('animalsList');
+const $ = id => document.getElementById(id);
+let currentUser = null;
+let currentRole = null;
+
+function status(message){
+  $('status').textContent = message;
+}
 
 async function loadAnimals(){
-
+  const list = $('animalList');
   const {data,error} = await supabase
     .from('animals')
-    .select('id,animal_type,owner_id,city,rent_price,description,image')
+    .select('id,animal_type,city,rent_price,description,image')
     .order('created_at',{ascending:false});
 
+  list.replaceChildren();
+
   if(error){
-    list.textContent = 'Error: ' + error.message;
+    list.textContent = 'Animals could not load: ' + error.message;
     return;
   }
-
-  list.innerHTML = '';
 
   if(!data || data.length === 0){
     list.textContent = 'No animals available yet.';
@@ -87,50 +104,154 @@ async function loadAnimals(){
   }
 
   data.forEach(animal => {
-
     const card = document.createElement('div');
-    card.className = 'card';
+    card.className = 'animal';
 
-    if(animal.image && /^https?:\/\//i.test(animal.image)){
+    if(animal.image){
       const img = document.createElement('img');
       img.src = animal.image;
       img.alt = animal.animal_type || 'Animal';
       card.appendChild(img);
     }
 
-    const name = document.createElement('h3');
-    name.textContent = animal.animal_type || 'Animal';
+    const title = document.createElement('h3');
+    title.textContent = animal.animal_type || 'Animal';
 
     const city = document.createElement('p');
     city.textContent = 'City: ' + (animal.city || 'Not provided');
 
     const price = document.createElement('p');
-    price.textContent = 'Rent: Rs. ' + (animal.rent_price ?? 'Contact owner');
+    price.textContent = 'Rent: Rs ' + (animal.rent_price ?? 'Contact owner');
 
     const description = document.createElement('p');
     description.textContent = animal.description || '';
 
-    const button = document.createElement('button');
-    button.className = 'btn';
-    button.textContent = 'Book / Make Offer';
+    const link = document.createElement('a');
+    link.className = 'btn';
+    link.href = 'renter-dashboard.html?animal_id=' + encodeURIComponent(animal.id);
+    link.textContent = 'Book / Make Offer';
 
-    button.onclick = () => {
-      window.location.href =
-        'renter-dashboard.html?animal_id=' +
-        encodeURIComponent(animal.id);
-    };
-
-    card.append(name,city,price,description,button);
+    card.append(title,city,price,description,link);
     list.appendChild(card);
-
   });
-
 }
 
-loadAnimals();
+async function showAccount(){
+  const {data:{user}} = await supabase.auth.getUser();
 
+  if(!user){
+    $('authArea').classList.remove('hidden');
+    $('userArea').classList.add('hidden');
+    return;
+  }
+
+  currentUser = user;
+
+  const {data:profile,error} = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id',user.id)
+    .maybeSingle();
+
+  if(error){
+    status('Profile error: ' + error.message);
+    return;
+  }
+
+  currentRole = profile?.role;
+
+  $('authArea').classList.add('hidden');
+  $('userArea').classList.remove('hidden');
+  $('welcome').textContent = 'Welcome! ' + (currentRole || 'User');
+
+  $('dashboardBtn').onclick = () => {
+    if(currentRole === 'owner'){
+      location.href = 'owner-dashboard.html';
+    }else if(currentRole === 'renter'){
+      location.href = 'renter-dashboard.html';
+    }else{
+      status('Your account role is not set.');
+    }
+  };
+}
+
+$('signupBtn').onclick = async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+  const role = $('role').value;
+
+  if(!email || password.length < 6){
+    status('Enter email and password (minimum 6 characters).');
+    return;
+  }
+
+  status('Creating account...');
+
+  const {data,error} = await supabase.auth.signUp({
+    email,
+    password
+  });
+
+  if(error){
+    status(error.message);
+    return;
+  }
+
+  if(data.user){
+    const {error:profileError} = await supabase
+      .from('profiles')
+      .upsert({id:data.user.id,role},{onConflict:'id'});
+
+    if(profileError){
+      status('Account created, but profile setup failed: ' + profileError.message);
+      return;
+    }
+  }
+
+  if(!data.session){
+    status('Account created. Verify your email, then login.');
+    return;
+  }
+
+  status('Account created successfully!');
+  await showAccount();
+};
+
+$('loginBtn').onclick = async () => {
+  const email = $('email').value.trim();
+  const password = $('password').value;
+
+  status('Logging in...');
+
+  const {error} = await supabase.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    status(error.message);
+    return;
+  }
+
+  status('Login successful!');
+  await showAccount();
+};
+
+$('logoutBtn').onclick = async () => {
+  await supabase.auth.signOut();
+  currentUser = null;
+  currentRole = null;
+  await showAccount();
+  status('Logged out.');
+};
+
+supabase.auth.onAuthStateChange(() => {
+  setTimeout(showAccount,0);
+});
+
+await showAccount();
+await loadAnimals();
 </script>
-
 </body>
 </html>
 
