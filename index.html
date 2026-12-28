@@ -1,68 +1,438 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>PakPunjab Livestock</title>
+
 <style>
 *{box-sizing:border-box}
-body{margin:0;font-family:Arial;background:#f7f4e9;color:#263b28}
-header{background:#245b36;color:white;padding:20px;text-align:center}
-header h1{margin:0}
-nav{background:#d9e8d4;padding:14px;text-align:center}
-nav a{margin:10px;color:#245b36;text-decoration:none;font-weight:bold}
-.hero{text-align:center;padding:65px 20px;background:#e8efdc}
-.hero h2{font-size:32px}
-.btn{background:#245b36;color:white;padding:12px 22px;border:0;border-radius:6px;cursor:pointer}
-.container{padding:25px;max-width:1000px;margin:auto}
-.animals{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:20px}
-.card{background:white;padding:18px;border-radius:12px;text-align:center;box-shadow:0 2px 8px #ccc}
-.card img{width:100%;height:145px;object-fit:cover;border-radius:8px}
-footer{background:#245b36;color:white;text-align:center;padding:20px}
+body{
+ margin:0;
+ font-family:Arial;
+ background:#f7f4e9;
+ color:#263b28;
+}
+header{
+ background:#245b36;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+nav{
+ background:#d9e8d4;
+ padding:15px;
+ text-align:center;
+}
+nav a{
+ margin:10px;
+ color:#245b36;
+ text-decoration:none;
+ font-weight:bold;
+}
+.hero{
+ text-align:center;
+ padding:45px 15px;
+ background:#e8efdc;
+}
+.container{
+ padding:25px;
+ max-width:1000px;
+ margin:auto;
+}
+.btn{
+ background:#245b36;
+ color:white;
+ padding:12px 20px;
+ border:0;
+ border-radius:6px;
+ cursor:pointer;
+ margin:5px;
+}
+.btn2{
+ background:#e5a52e;
+ color:black;
+ padding:12px 20px;
+ border:0;
+ border-radius:6px;
+ cursor:pointer;
+ margin:5px;
+}
+input,select{
+ width:100%;
+ padding:12px;
+ margin:8px 0;
+ border:1px solid #aaa;
+ border-radius:6px;
+}
+.card{
+ background:white;
+ padding:18px;
+ border-radius:12px;
+ margin-bottom:18px;
+ box-shadow:0 2px 8px #ccc;
+}
+.animals{
+ display:grid;
+ grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+ gap:18px;
+}
+.card img{
+ width:100%;
+ height:145px;
+ object-fit:cover;
+ border-radius:8px;
+}
+.hidden{display:none}
+.status{
+ background:#e8efdc;
+ padding:10px;
+ border-radius:6px;
+ font-weight:bold;
+}
+footer{
+ background:#245b36;
+ color:white;
+ text-align:center;
+ padding:20px;
+}
 </style>
 </head>
+
 <body>
+
 <header>
 <h1>🐄 PakPunjab Livestock</h1>
 <p>Punjab's Livestock Rental Marketplace</p>
 </header>
+
 <nav>
 <a href="#">Home</a>
 <a href="#animals">Animals</a>
+<a href="#booking">Booking</a>
 <a href="#about">About</a>
 </nav>
+
 <section class="hero">
 <h2>Rent Animals Easily!</h2>
-<p>Connect with livestock owners across Punjab, Pakistan.</p>
-<button class="btn" onclick="document.getElementById('animals').scrollIntoView()">Explore Animals</button>
+<p>Connect with livestock owners across Punjab.</p>
+<button class="btn"
+onclick="document.getElementById('animals').scrollIntoView()">
+Explore Animals
+</button>
 </section>
+
+<section class="container">
+
+<h2>Select Your Account</h2>
+
+<select id="role" onchange="changeRole()">
+<option value="renter">Renter</option>
+<option value="owner">Owner</option>
+</select>
+
+</section>
+
 <section class="container" id="animals">
+
 <h2>Available Animals</h2>
+
 <div class="animals">
+
 <div class="card">
-<img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=500" alt="Cow">
-<h3>Cow</h3><p>Available for rent</p>
-<button class="btn" onclick="alert('Contact owner to rent a cow')">Rent Now</button>
+<img src="https://images.unsplash.com/photo-1516467508483-a7212febe31a?w=500">
+<h3>Cow</h3>
+<p>Available for rent</p>
+<p>Owner's asking price: Rs. 2,000/day</p>
+<button class="btn" onclick="selectAnimal('Cow',2000)">
+Make an Offer
+</button>
 </div>
+
 <div class="card">
-<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500" alt="Buffalo">
-<h3>Buffalo</h3><p>Available for rent</p>
-<button class="btn" onclick="alert('Contact owner to rent a buffalo')">Rent Now</button>
+<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500">
+<h3>Buffalo</h3>
+<p>Available for rent</p>
+<p>Owner's asking price: Rs. 2,500/day</p>
+<button class="btn" onclick="selectAnimal('Buffalo',2500)">
+Make an Offer
+</button>
 </div>
+
 <div class="card">
-<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500" alt="Goat">
-<h3>Goat</h3><p>Available for rent</p>
-<button class="btn" onclick="alert('Contact owner to rent a goat')">Rent Now</button>
+<img src="https://images.unsplash.com/photo-1524024973431-2ad916746881?w=500">
+<h3>Goat</h3>
+<p>Available for rent</p>
+<p>Owner's asking price: Rs. 800/day</p>
+<button class="btn" onclick="selectAnimal('Goat',800)">
+Make an Offer
+</button>
 </div>
+
 </div>
 </section>
+
+<section class="container" id="booking">
+
+<h2>🤝 Booking & Price Negotiation</h2>
+
+<div class="card">
+
+<h3 id="animalName">Select an Animal</h3>
+
+<p id="askingPrice">Owner's price will appear here.</p>
+
+<div id="renterPanel">
+
+<h3>Renter - Make Your Offer</h3>
+
+<label>Your Offer (PKR per day)</label>
+<input type="number" id="offerPrice" placeholder="Enter your offer">
+
+<label>Start Date</label>
+<input type="date" id="startDate">
+
+<label>End Date</label>
+<input type="date" id="endDate">
+
+<button class="btn" onclick="makeOffer()">
+Send Offer
+</button>
+
+</div>
+
+<div id="ownerPanel" class="hidden">
+
+<h3>Owner - Manage Request</h3>
+
+<p id="receivedOffer">No offer received yet.</p>
+
+<button class="btn" onclick="acceptOffer()">
+Accept Offer
+</button>
+
+<label>Counter Offer (PKR per day)</label>
+<input type="number" id="counterPrice"
+placeholder="Enter your counter price">
+
+<button class="btn2" onclick="counterOffer()">
+Send Counter Offer
+</button>
+
+<button class="btn" onclick="rejectOffer()">
+Reject Request
+</button>
+
+</div>
+
+<div id="renterResponse" class="hidden">
+
+<h3>Renter - Respond to Owner</h3>
+
+<p id="counterMessage"></p>
+
+<button class="btn" onclick="acceptCounter()">
+Accept Counter Offer
+</button>
+
+<button class="btn2" onclick="rejectOffer()">
+Reject Offer
+</button>
+
+</div>
+
+<div class="status" id="bookingStatus">
+Status: No booking yet
+</div>
+
+<h3>Negotiation History</h3>
+<div id="history">
+No negotiation activity yet.
+</div>
+
+</div>
+</section>
+
 <section class="container" id="about">
 <h2>About Us</h2>
-<p>PakPunjab Livestock connects animal owners and renters in Punjab. Our goal is to make livestock renting easier and more accessible.</p>
+<p>
+PakPunjab Livestock connects animal owners and renters
+in Punjab. Our goal is to make livestock renting easier.
+</p>
 </section>
+
 <footer>
 <p>© 2026 PakPunjab Livestock</p>
 <p>Made for Punjab ❤️</p>
 </footer>
+
+<script>
+
+let selectedAnimal = "";
+let ownerPrice = 0;
+let renterOffer = 0;
+let finalPrice = 0;
+
+function changeRole(){
+
+let role=document.getElementById("role").value;
+
+document.getElementById("renterPanel").classList.toggle(
+"hidden",role!=="renter");
+
+document.getElementById("ownerPanel").classList.toggle(
+"hidden",role!=="owner");
+
+document.getElementById("renterResponse").classList.add("hidden");
+
+}
+
+function selectAnimal(name,price){
+
+selectedAnimal=name;
+ownerPrice=price;
+
+document.getElementById("animalName").innerText=name;
+document.getElementById("askingPrice").innerText=
+"Owner's asking price: Rs. "+price+" per day";
+
+document.getElementById("bookingStatus").innerText=
+"Status: Animal selected";
+
+document.getElementById("booking").scrollIntoView();
+
+}
+
+function addHistory(message){
+
+let history=document.getElementById("history");
+
+let p=document.createElement("p");
+p.innerText=message;
+
+history.appendChild(p);
+
+}
+
+function makeOffer(){
+
+if(!selectedAnimal){
+alert("Please select an animal first.");
+return;
+}
+
+renterOffer=Number(document.getElementById("offerPrice").value);
+
+if(!renterOffer || renterOffer<=0){
+alert("Enter a valid offer.");
+return;
+}
+
+if(!document.getElementById("startDate").value ||
+!document.getElementById("endDate").value){
+alert("Please select start and end dates.");
+return;
+}
+
+if(document.getElementById("endDate").value<
+document.getElementById("startDate").value){
+alert("End date must be after start date.");
+return;
+}
+
+document.getElementById("receivedOffer").innerText=
+"Renter offered Rs. "+renterOffer+" per day.";
+
+document.getElementById("bookingStatus").innerText=
+"Status: Offer Sent";
+
+addHistory("Renter offered Rs. "+renterOffer+" per day.");
+
+alert("Offer submitted!");
+
+}
+
+function acceptOffer(){
+
+if(!renterOffer){
+alert("No offer received.");
+return;
+}
+
+finalPrice=renterOffer;
+
+confirmBooking();
+
+}
+
+function counterOffer(){
+
+let price=Number(document.getElementById("counterPrice").value);
+
+if(!renterOffer){
+alert("No renter offer received.");
+return;
+}
+
+if(!price || price<=0){
+alert("Enter a valid counter offer.");
+return;
+}
+
+finalPrice=price;
+
+document.getElementById("counterMessage").innerText=
+"Owner counter offered Rs. "+price+" per day.";
+
+document.getElementById("renterResponse").classList.remove("hidden");
+
+document.getElementById("ownerPanel").classList.add("hidden");
+
+document.getElementById("bookingStatus").innerText=
+"Status: Counter Offer Sent";
+
+addHistory("Owner counter offered Rs. "+price+" per day.");
+
+}
+
+function acceptCounter(){
+
+if(!finalPrice)return;
+
+confirmBooking();
+
+}
+
+function rejectOffer(){
+
+document.getElementById("bookingStatus").innerText=
+"Status: Request Rejected";
+
+document.getElementById("renterResponse").classList.add("hidden");
+
+addHistory("Offer rejected.");
+
+alert("Offer rejected.");
+
+}
+
+function confirmBooking(){
+
+document.getElementById("bookingStatus").innerText=
+"Status: BOOKING CONFIRMED - Rs. "+finalPrice+" per day";
+
+document.getElementById("renterResponse").classList.add("hidden");
+document.getElementById("ownerPanel").classList.add("hidden");
+
+addHistory("Booking confirmed at Rs. "+finalPrice+" per day.");
+
+alert("Booking Confirmed! Final Price: Rs. "+finalPrice);
+
+}
+
+</script>
+
 </body>
 </html>
+
