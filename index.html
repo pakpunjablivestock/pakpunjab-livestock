@@ -432,7 +432,19 @@ alert("Booking Confirmed! Final Price: Rs. "+finalPrice);
 }
 
 </script>
+<script type="module">
+import { supabase } from './supabase.js';
 
+const { data, error } = await supabase
+  .from('animals')
+  .select('*');
+
+if (error) {
+  alert('Connection Error: ' + error.message);
+} else {
+  alert('Supabase Connected! Animals found: ' + data.length);
+}
+</script>
 </body>
 </html>
 
