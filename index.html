@@ -8,25 +8,23 @@
 <style>
 *{box-sizing:border-box}
 body{margin:0;font-family:Arial;background:#f2f5e9;color:#263b28}
-header{background:#245b36;color:white;padding:18px;text-align:center}
-nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;padding:12px;background:#fff}
-button,a.btn{background:#245b36;color:white;padding:12px 18px;border:0;border-radius:8px;text-decoration:none;cursor:pointer}
-.container{max-width:950px;margin:20px auto;padding:15px}
-.box{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 8px #ddd}
+header{background:#245b36;color:white;text-align:center;padding:22px}
+nav{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;background:white;padding:14px}
+button,.btn{background:#245b36;color:white;padding:12px 18px;border:0;border-radius:8px;cursor:pointer;text-decoration:none;display:inline-block;margin:4px}
+.container{max-width:950px;margin:auto;padding:15px}
+.box,.animal{background:white;padding:20px;border-radius:12px;margin:15px 0;box-shadow:0 2px 8px #ddd}
 input,select{width:100%;padding:13px;margin:8px 0;border:1px solid #ccc;border-radius:7px}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:15px}
-.animal{background:white;padding:15px;border-radius:12px}
-.animal img{width:100%;height:160px;object-fit:cover;border-radius:8px}
+.animal img{width:100%;height:170px;object-fit:cover;border-radius:8px}
 .hidden{display:none}
-#status{color:#b22}
-h2,h3{margin-top:5px}
+#status{color:#b22;overflow-wrap:anywhere}
 </style>
 </head>
 <body>
 
 <header>
 <h1>🐄 PakPunjab Livestock</h1>
-<p>Livestock Rental Marketplace | Punjab Pakistan</p>
+<p>Punjab's Livestock Rental Marketplace</p>
 </header>
 
 <nav>
@@ -37,22 +35,25 @@ h2,h3{margin-top:5px}
 </nav>
 
 <div class="container" id="home">
+
 <div class="box">
 <h2>Find Animals. Make Offers. Book Easily.</h2>
-<p>Owner apne janwar rent par dein. Renter apni price offer kare. Dono mil kar deal confirm karein.</p>
+<p>Owner janwar rent par dein. Renter apni price offer kare. Dono mil kar deal confirm karein.</p>
 <a class="btn" href="#animals">Find Animals</a>
 </div>
 
 <div class="box" id="account">
-<h2>Account</h2>
+<h2>Login / Create Account</h2>
+
 <div id="authArea">
+<label>Select Account Type</label>
 <select id="role">
-<option value="renter">Renter</option>
 <option value="owner">Owner</option>
+<option value="renter">Renter</option>
 </select>
 
-<input id="email" type="email" placeholder="Email address">
-<input id="password" type="password" placeholder="Password">
+<input id="email" type="email" placeholder="Email Address">
+<input id="password" type="password" placeholder="Password (minimum 6 characters)">
 
 <button id="signupBtn">Create Account</button>
 <button id="loginBtn">Login</button>
@@ -62,7 +63,7 @@ h2,h3{margin-top:5px}
 <div id="userArea" class="hidden">
 <h3 id="welcome"></h3>
 <button id="dashboardBtn">Open Dashboard</button>
-<a class="btn" href="chat.html">Open Live Chat</a>
+<a class="btn" href="chat.html">Live Chat</a>
 <button id="logoutBtn">Logout</button>
 </div>
 </div>
@@ -71,30 +72,33 @@ h2,h3{margin-top:5px}
 <h2>Available Animals</h2>
 <div id="animalList" class="grid">Loading animals...</div>
 </div>
+
 </div>
 
 <script type="module">
 import { supabase } from './supabase.js';
 
 const $ = id => document.getElementById(id);
-let currentUser = null;
-let currentRole = null;
 
-function status(message){
+function showStatus(message){
   $('status').textContent = message;
 }
 
 async function loadAnimals(){
+
   const list = $('animalList');
+  list.textContent = 'Loading animals...';
+
   const {data,error} = await supabase
     .from('animals')
-    .select('id,animal_type,city,rent_price,description,image')
+    .select('id,animal_type,city,rent_price,description,image_url,available')
+    .eq('available',true)
     .order('created_at',{ascending:false});
 
   list.replaceChildren();
 
   if(error){
-    list.textContent = 'Animals could not load: ' + error.message;
+    list.textContent = 'Animals error: ' + error.message;
     return;
   }
 
@@ -104,12 +108,13 @@ async function loadAnimals(){
   }
 
   data.forEach(animal => {
+
     const card = document.createElement('div');
     card.className = 'animal';
 
-    if(animal.image){
+    if(animal.image_url){
       const img = document.createElement('img');
-      img.src = animal.image;
+      img.src = animal.image_url;
       img.alt = animal.animal_type || 'Animal';
       card.appendChild(img);
     }
@@ -126,18 +131,24 @@ async function loadAnimals(){
     const description = document.createElement('p');
     description.textContent = animal.description || '';
 
-    const link = document.createElement('a');
-    link.className = 'btn';
-    link.href = 'renter-dashboard.html?animal_id=' + encodeURIComponent(animal.id);
-    link.textContent = 'Book / Make Offer';
+    const book = document.createElement('a');
+    book.className = 'btn';
+    book.href = 'renter-dashboard.html?animal_id=' + encodeURIComponent(animal.id);
+    book.textContent = 'Book / Make Offer';
 
-    card.append(title,city,price,description,link);
+    card.append(title,city,price,description,book);
     list.appendChild(card);
   });
 }
 
 async function showAccount(){
-  const {data:{user}} = await supabase.auth.getUser();
+
+  const {data:{user},error} = await supabase.auth.getUser();
+
+  if(error){
+    showStatus(error.message);
+    return;
+  }
 
   if(!user){
     $('authArea').classList.remove('hidden');
@@ -145,114 +156,129 @@ async function showAccount(){
     return;
   }
 
-  currentUser = user;
-
-  const {data:profile,error} = await supabase
+  const {data:profile,error:profileError} = await supabase
     .from('profiles')
     .select('role')
     .eq('id',user.id)
     .maybeSingle();
 
-  if(error){
-    status('Profile error: ' + error.message);
+  if(profileError){
+    showStatus('Profile error: ' + profileError.message);
     return;
   }
 
-  currentRole = profile?.role;
+  if(!profile){
+    showStatus('Profile not found. Please contact support.');
+    return;
+  }
 
   $('authArea').classList.add('hidden');
   $('userArea').classList.remove('hidden');
-  $('welcome').textContent = 'Welcome! ' + (currentRole || 'User');
+  $('welcome').textContent = 'Welcome! ' + profile.role;
 
   $('dashboardBtn').onclick = () => {
-    if(currentRole === 'owner'){
+    if(profile.role === 'owner'){
       location.href = 'owner-dashboard.html';
-    }else if(currentRole === 'renter'){
+    }else if(profile.role === 'renter'){
       location.href = 'renter-dashboard.html';
     }else{
-      status('Your account role is not set.');
+      showStatus('Invalid account role.');
     }
   };
 }
 
-$('signupBtn').onclick = async () => {
+$('signupBtn').addEventListener('click',async()=>{
+
   const email = $('email').value.trim();
   const password = $('password').value;
   const role = $('role').value;
 
   if(!email || password.length < 6){
-    status('Enter email and password (minimum 6 characters).');
+    showStatus('Enter email and password (minimum 6 characters).');
     return;
   }
 
-  status('Creating account...');
+  showStatus('Creating account...');
 
   const {data,error} = await supabase.auth.signUp({
-    email,
-    password
+    email:email,
+    password:password
   });
 
   if(error){
-    status(error.message);
+    showStatus(error.message);
     return;
   }
 
-  if(data.user){
-    const {error:profileError} = await supabase
-      .from('profiles')
-      .upsert({id:data.user.id,role},{onConflict:'id'});
+  if(!data.user){
+    showStatus('Account creation failed.');
+    return;
+  }
 
-    if(profileError){
-      status('Account created, but profile setup failed: ' + profileError.message);
-      return;
-    }
+  const {error:profileError} = await supabase
+    .from('profiles')
+    .upsert({
+      id:data.user.id,
+      role:role
+    },{onConflict:'id'});
+
+  if(profileError){
+    showStatus('Profile setup error: ' + profileError.message);
+    return;
   }
 
   if(!data.session){
-    status('Account created. Verify your email, then login.');
+    showStatus('Account created! Verify your email, then login.');
     return;
   }
 
-  status('Account created successfully!');
+  showStatus('Account created successfully!');
   await showAccount();
-};
+});
 
-$('loginBtn').onclick = async () => {
+$('loginBtn').addEventListener('click',async()=>{
+
   const email = $('email').value.trim();
   const password = $('password').value;
 
-  status('Logging in...');
-
-  const {error} = await supabase.auth.signInWithPassword({
-    email,
-    password
-  });
-
-  if(error){
-    status(error.message);
+  if(!email || !password){
+    showStatus('Enter email and password.');
     return;
   }
 
-  status('Login successful!');
-  await showAccount();
-};
+  showStatus('Logging in...');
 
-$('logoutBtn').onclick = async () => {
+  const {error} = await supabase.auth.signInWithPassword({
+    email:email,
+    password:password
+  });
+
+  if(error){
+    showStatus(error.message);
+    return;
+  }
+
+  showStatus('Login successful!');
+  await showAccount();
+});
+
+$('logoutBtn').addEventListener('click',async()=>{
   await supabase.auth.signOut();
-  currentUser = null;
-  currentRole = null;
-  await showAccount();
-  status('Logged out.');
-};
-
-supabase.auth.onAuthStateChange(() => {
-  setTimeout(showAccount,0);
+  $('userArea').classList.add('hidden');
+  $('authArea').classList.remove('hidden');
+  showStatus('Logged out.');
 });
 
 await showAccount();
 await loadAnimals();
+
+supabase.auth.onAuthStateChange(()=>{
+  setTimeout(showAccount,0);
+});
 </script>
+
 </body>
 </html>
+
 
 
