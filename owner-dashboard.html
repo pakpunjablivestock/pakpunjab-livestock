@@ -1,19 +1,62 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Owner Dashboard - PakPunjab Livestock</title>
+
 <style>
-body{font-family:Arial;background:#f2f5e9;margin:0;padding:20px}
-header{background:#245b36;color:white;padding:20px;text-align:center}
-.box{max-width:900px;margin:20px auto}
-.card{background:white;padding:18px;margin:15px 0;border-radius:10px}
-button{padding:10px 16px;border:0;border-radius:5px;color:white;cursor:pointer;margin:5px}
+body{
+ font-family:Arial;
+ background:#f2f5e9;
+ margin:0;
+ padding:20px;
+ color:#263b28;
+}
+header{
+ background:#245b36;
+ color:white;
+ padding:20px;
+ text-align:center;
+}
+.box{
+ max-width:900px;
+ margin:20px auto;
+}
+.card{
+ background:white;
+ padding:20px;
+ margin:15px 0;
+ border-radius:10px;
+ box-shadow:0 2px 8px #ccc;
+}
+button{
+ padding:11px 16px;
+ border:0;
+ border-radius:5px;
+ color:white;
+ cursor:pointer;
+ margin:5px;
+}
 .accept{background:green}
 .reject{background:#b52b2b}
+.counter{background:#d69b20}
+input{
+ padding:12px;
+ width:90%;
+ max-width:300px;
+ border:1px solid #aaa;
+ border-radius:5px;
+}
+.status{
+ background:#e8efdc;
+ padding:10px;
+ border-radius:5px;
+}
 </style>
 </head>
+
 <body>
 
 <header>
@@ -28,119 +71,255 @@ button{padding:10px 16px;border:0;border-radius:5px;color:white;cursor:pointer;m
 </div>
 
 <script type="module">
+
 import { supabase } from './supabase.js';
 
-const message = document.getElementById('message');
-const container = document.getElementById('bookings');
+const message=document.getElementById('message');
+const container=document.getElementById('bookings');
 
-async function loadBookings() {
-  const { data: { user }, error: authError } =
-    await supabase.auth.getUser();
+let currentUser=null;
 
-  if (authError) {
-    message.textContent = authError.message;
-    return;
-  }
+async function loadBookings(){
 
-  if (!user) {
-    message.textContent = 'Please login first.';
-    return;
-  }
+container.innerHTML='';
+message.textContent='Loading...';
 
-  const { data: profile, error: profileError } =
-    await supabase.from('profiles')
-    .select('role')
-    .eq('id', user.id)
-    .single();
+const {data:{user},error:authError}=
+await supabase.auth.getUser();
 
-  if (profileError) {
-    message.textContent = profileError.message;
-    return;
-  }
-
-  if (profile.role !== 'owner') {
-    message.textContent = 'Only animal owners can access this page.';
-    return;
-  }
-
-  const { data, error } = await supabase
-    .from('bookings')
-    .select('id, animal_id, start_date, end_date, status, animals(animal_type, city, rent_price)')
-    .order('created_at', { ascending: false });
-
-  if (error) {
-    message.textContent = error.message;
-    return;
-  }
-
-  message.textContent = '';
-
-  if (!data || data.length === 0) {
-    message.textContent = 'No booking requests yet.';
-    return;
-  }
-
-  container.innerHTML = '';
-
-  data.forEach(booking => {
-    const card = document.createElement('div');
-    card.className = 'card';
-
-    const title = document.createElement('h3');
-    title.textContent = booking.animals?.animal_type || 'Animal';
-
-    const details = document.createElement('p');
-    details.textContent =
-      'Animal ID: ' + booking.animal_id +
-      ' | City: ' + (booking.animals?.city || 'Not available');
-
-    const dates = document.createElement('p');
-    dates.textContent =
-      'From: ' + booking.start_date +
-      ' | To: ' + booking.end_date;
-
-    const status = document.createElement('p');
-    status.textContent = 'Status: ' + booking.status;
-
-    card.append(title, details, dates, status);
-
-    if (booking.status === 'pending') {
-      const accept = document.createElement('button');
-      accept.className = 'accept';
-      accept.textContent = 'Accept';
-
-      accept.onclick = () => updateBooking(booking.id, 'accepted');
-
-      const reject = document.createElement('button');
-      reject.className = 'reject';
-      reject.textContent = 'Reject';
-
-      reject.onclick = () => updateBooking(booking.id, 'rejected');
-
-      card.append(accept, reject);
-    }
-
-    container.appendChild(card);
-  });
+if(authError){
+message.textContent=authError.message;
+return;
 }
 
-async function updateBooking(id, status) {
-  const { error } = await supabase
-    .from('bookings')
-    .update({ status })
-    .eq('id', id);
+if(!user){
+message.textContent='Please login first.';
+return;
+}
 
-  if (error) {
-    alert(error.message);
-    return;
-  }
+currentUser=user;
 
-  alert('Booking ' + status + ' successfully!');
-  loadBookings();
+const {data:profile,error:profileError}=
+await supabase.from('profiles')
+.select('role')
+.eq('id',user.id)
+.single();
+
+if(profileError){
+message.textContent=profileError.message;
+return;
+}
+
+if(profile.role!=='owner'){
+message.textContent='Only animal owners can access this page.';
+return;
+}
+
+// Only this owner's bookings
+const {data:bookings,error}=await supabase
+.from('bookings')
+.select('*')
+.eq('owner_id',user.id)
+.order('created_at',{ascending:false});
+
+if(error){
+message.textContent=error.message;
+return;
+}
+
+if(!bookings || bookings.length===0){
+message.textContent='No booking requests yet.';
+return;
+}
+
+// Load animal details from the actual animal table
+const animalIds=[...new Set(bookings.map(b=>b.animal_id))];
+
+const {data:animals,error:animalError}=await supabase
+.from('animal')
+.select('id,animal_type,city,rent_price')
+.in('id',animalIds);
+
+if(animalError){
+message.textContent='Animal details: '+animalError.message;
+return;
+}
+
+const animalMap=new Map(
+(animals||[]).map(a=>[String(a.id),a])
+);
+
+message.textContent='';
+
+bookings.forEach(booking=>{
+
+const animal=animalMap.get(String(booking.animal_id));
+
+const card=document.createElement('div');
+card.className='card';
+
+const title=document.createElement('h3');
+title.textContent='🐄 '+(animal?.animal_type||'Animal');
+
+const city=document.createElement('p');
+city.textContent='City: '+(animal?.city||'Not available');
+
+const dates=document.createElement('p');
+dates.textContent=
+'From: '+booking.start_date+
+' | To: '+booking.end_date;
+
+const offer=document.createElement('p');
+offer.textContent=
+'Renter Offer: Rs. '+(booking.offered_price??'Not submitted');
+
+const status=document.createElement('p');
+status.className='status';
+status.textContent='Status: '+booking.status;
+
+card.append(title,city,dates,offer,status);
+
+if(booking.status==='pending'){
+
+const accept=document.createElement('button');
+accept.className='accept';
+accept.textContent='Accept Offer';
+
+accept.onclick=()=>{
+updateBooking(booking,'confirmed',booking.offered_price,
+'Owner accepted renter offer.');
+};
+
+const reject=document.createElement('button');
+reject.className='reject';
+reject.textContent='Reject';
+
+reject.onclick=()=>{
+updateBooking(booking,'rejected',null,
+'Owner rejected the offer.');
+};
+
+const label=document.createElement('p');
+label.textContent='Make a Counter Offer (PKR per day)';
+
+const input=document.createElement('input');
+input.type='number';
+input.placeholder='Enter counter price';
+input.min='1';
+
+const counter=document.createElement('button');
+counter.className='counter';
+counter.textContent='Send Counter Offer';
+
+counter.onclick=()=>{
+const price=Number(input.value);
+
+if(!price || price<=0){
+alert('Enter a valid counter price.');
+return;
+}
+
+sendCounter(booking,price);
+};
+
+card.append(label,input,counter,accept,reject);
+
+}
+
+if(booking.status==='counter_offered'){
+
+const counterInfo=document.createElement('p');
+counterInfo.textContent=
+'Your counter offer: Rs. '+booking.owner_counter_price;
+
+card.append(counterInfo);
+
+}
+
+if(booking.status==='confirmed'){
+
+const final=document.createElement('h3');
+final.textContent=
+'✅ Confirmed Price: Rs. '+booking.final_price+' per day';
+
+card.append(final);
+
+}
+
+if(booking.negotiation_message){
+
+const note=document.createElement('p');
+note.textContent='Last message: '+booking.negotiation_message;
+card.append(note);
+
+}
+
+container.appendChild(card);
+
+});
+
+}
+
+async function sendCounter(booking,price){
+
+const {error}=await supabase
+.from('bookings')
+.update({
+owner_counter_price:price,
+status:'counter_offered',
+negotiation_message:'Owner counter offered Rs. '+price,
+updated_at:new Date().toISOString()
+})
+.eq('id',booking.id)
+.eq('owner_id',currentUser.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert('Counter offer sent successfully!');
+loadBookings();
+
+}
+
+async function updateBooking(booking,newStatus,price,note){
+
+if(newStatus==='confirmed' && (!price || price<=0)){
+alert('No valid renter offer found.');
+return;
+}
+
+const changes={
+status:newStatus,
+negotiation_message:note,
+updated_at:new Date().toISOString()
+};
+
+if(newStatus==='confirmed'){
+changes.final_price=price;
+}
+
+const {error}=await supabase
+.from('bookings')
+.update(changes)
+.eq('id',booking.id)
+.eq('owner_id',currentUser.id);
+
+if(error){
+alert(error.message);
+return;
+}
+
+alert('Booking updated successfully!');
+loadBookings();
+
 }
 
 loadBookings();
+
 </script>
 
 </body>
 </html>
+
